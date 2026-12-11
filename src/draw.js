@@ -20,6 +20,50 @@ import {
     BACKGROUND,
 } from './objects.js';
 
+function isBackgroundObject(object) {
+    return Boolean(
+        object.isBackground ||
+        object.isBackground1 ||
+        object.isBackground2 ||
+        object.isFon
+    );
+}
+
+function drawCoverImage(img, x, y, width, height) {
+    const imgW = img.naturalWidth || img.width;
+    const imgH = img.naturalHeight || img.height;
+    if (!imgW || !imgH || !width || !height) return;
+
+    const imgRatio = imgW / imgH;
+    const boxRatio = width / height;
+
+    let drawW;
+    let drawH;
+    let offsetX;
+    let offsetY;
+
+    if (imgRatio > boxRatio) {
+        // Картинка шире экрана: подгоняем по высоте, обрезаем по бокам
+        drawH = height;
+        drawW = height * imgRatio;
+        offsetX = x - (drawW - width) / 2;
+        offsetY = y;
+    } else {
+        // Картинка выше экрана: подгоняем по ширине, обрезаем сверху и снизу
+        drawW = width;
+        drawH = width / imgRatio;
+        offsetX = x;
+        offsetY = y - (drawH - height) / 2;
+    }
+
+    canvasContext.save();
+    canvasContext.beginPath();
+    canvasContext.rect(x, y, width, height);
+    canvasContext.clip();
+    canvasContext.drawImage(img, offsetX, offsetY, drawW, drawH);
+    canvasContext.restore();
+}
+
 function drawStar(cx, cy, spikes, outerRadius, innerRadius, fillStyle, strokeStyle) {
     let rot = (Math.PI / 2) * 3;
     let x = cx;
@@ -114,6 +158,8 @@ function draw(object) {
             drawText(BOX1, number1);
             drawText(BOX2, number2);
         }
+    } else if (object.imgIsLoad && isBackgroundObject(object)) {
+        drawCoverImage(object.img, object.x, object.y, object.width, object.height);
     } else if (object.imgIsLoad && !object.isCat && !object.isPhone) {
         canvasContext.drawImage(object.img, object.x, object.y, object.width, object.height);
     } else if (object.isCat && object.imgIsLoad) {
