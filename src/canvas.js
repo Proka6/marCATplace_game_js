@@ -1,10 +1,14 @@
-import { BACKGROUND } from './objects.js';
+import { updateLayout } from './layout.js';
 
-const canvas = document.getElementById('canvas');
-canvas.width = BACKGROUND.width;
-canvas.height = BACKGROUND.height;
-
+export const canvas = document.getElementById('canvas');
 export const canvasContext = canvas.getContext('2d');
+
+updateLayout(canvas);
+
+window.addEventListener('resize', () => {
+    updateLayout(canvas);
+});
+
 export let drawStatus;
 export let currentButton = 0;
 

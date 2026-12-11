@@ -1,4 +1,5 @@
 import { canvasContext } from './canvas.js';
+import { LAYOUT } from './layout.js';
 import {
     qrcod,
     number1,
@@ -47,29 +48,39 @@ function drawStar(cx, cy, spikes, outerRadius, innerRadius, fillStyle, strokeSty
 }
 
 function drawText(object, number) {
+    const padX = 3 * LAYOUT.scale;
+    const padY = 8 * LAYOUT.scale;
+    const textOffsetY = 35 * LAYOUT.scale;
+    const fontSize = Math.max(12, Math.round(32 * LAYOUT.scale));
+
     canvasContext.fillStyle = TEXTBOX.colorStroke;
     canvasContext.fillRect(
-        object.x - 3,
-        object.y + object.height + 8,
+        object.x - padX,
+        object.y + object.height + padY,
         TEXT.width,
         TEXT.height
     );
-    canvasContext.font = '32px serif';
+    canvasContext.font = `${fontSize}px serif`;
     canvasContext.fillStyle = TEXTBOX.color;
-    canvasContext.fillText(number, object.x, object.y + object.height + 35);
+    canvasContext.fillText(number, object.x, object.y + object.height + textOffsetY);
 }
 
 function drawTextPhone() {
+    const padX = 3 * LAYOUT.scale;
+    const padY = 25 * LAYOUT.scale;
+    const textOffsetY = 55 * LAYOUT.scale;
+    const fontSize = Math.max(12, Math.round(35 * LAYOUT.scale));
+
     canvasContext.fillStyle = TEXT.colorStroke;
     canvasContext.fillRect(
-        PHONE.x - 3,
-        PHONE.y + PHONE.height + 25,
+        PHONE.x - padX,
+        PHONE.y + PHONE.height + padY,
         TEXT.width,
         TEXT.height
     );
-    canvasContext.font = '35px serif';
+    canvasContext.font = `${fontSize}px serif`;
     canvasContext.fillStyle = TEXT.color;
-    canvasContext.fillText(qrcod, PHONE.x, PHONE.y + PHONE.height + 55);
+    canvasContext.fillText(qrcod, PHONE.x, PHONE.y + PHONE.height + textOffsetY);
 }
 
 function draw(object) {
@@ -104,23 +115,17 @@ function draw(object) {
             drawText(BOX2, number2);
         }
     } else if (object.imgIsLoad && !object.isCat && !object.isPhone) {
-        canvasContext.drawImage(object.img, object.x, object.y);
+        canvasContext.drawImage(object.img, object.x, object.y, object.width, object.height);
     } else if (object.isCat && object.imgIsLoad) {
         canvasContext.drawImage(object.img, object.x, object.y, CAT.currentW, CAT.currentH);
-        CAT.currentW++;
-        CAT.currentH++;
-        if (CAT.currentW >= CAT.width && CAT.currentH >= CAT.height) {
-            CAT.currentW = CAT.width;
-            CAT.currentH = CAT.height;
-        }
+        const step = Math.max(1, 2 * LAYOUT.scale);
+        CAT.currentW = Math.min(CAT.width, CAT.currentW + step);
+        CAT.currentH = Math.min(CAT.height, CAT.currentH + step);
     } else if (object.isPhone && object.imgIsLoad) {
         canvasContext.drawImage(object.img, object.x, object.y, PHONE.currentW, PHONE.currentH);
-        PHONE.currentW++;
-        PHONE.currentH++;
-        if (PHONE.currentW >= PHONE.width && PHONE.currentH >= PHONE.height) {
-            PHONE.currentW = PHONE.width;
-            PHONE.currentH = PHONE.height;
-        }
+        const step = Math.max(1, 2 * LAYOUT.scale);
+        PHONE.currentW = Math.min(PHONE.width, PHONE.currentW + step);
+        PHONE.currentH = Math.min(PHONE.height, PHONE.currentH + step);
     } else {
         canvasContext.fillStyle = object.color;
         canvasContext.fillRect(object.x, object.y, object.width, object.height);
