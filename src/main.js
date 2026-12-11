@@ -1,6 +1,6 @@
 import { initAllAnimations } from './animation.js';
 import { drawScreen } from './draw.js';
-import { initEventsListeners } from './logic.js';
+import { initEventsListeners } from './input.js';
 
 initAllAnimations();
 initEventsListeners();

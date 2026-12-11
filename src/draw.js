@@ -6,7 +6,7 @@ import {
     number2,
     randomBox,
     boxes,
-} from './logic.js';
+} from './gameLogic.js';
 import {
     BOX1,
     BOX2,

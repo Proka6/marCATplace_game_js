@@ -7,17 +7,12 @@ function createEntity(props) {
         color: '#F5F0E1',
         img: new Image(),
         imgIsLoad: false,
-        count: 0,
-        explosion: false,
-        size: 80,
         ...props,
     };
 }
 
 function createBackground(flagName) {
-    return createEntity({
-        [flagName]: true,
-    });
+    return createEntity({ [flagName]: true });
 }
 
 function createBox(number = null) {
@@ -41,10 +36,7 @@ function createStars(count = 5) {
             strokeColor: 'orange',
         });
     }
-    return {
-        stars,
-        isStar: true,
-    };
+    return { stars, isStar: true };
 }
 
 //===================BACKGROUNDS===================
