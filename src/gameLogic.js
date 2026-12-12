@@ -117,7 +117,8 @@ export function handleObjectClick(event, object) {
         CAT.currentW = Math.floor(CAT.width / 10);
         CAT.currentH = Math.floor(CAT.height / 10);
         initAnimation(CAT, catImg);
-        GAME.currentScreen = GAME.pvzScreenWithBox;
+        GAME.currentScreen = GAME.endScreen; 
+        updateStarsLayout();
         nextButtonStep();
         catIndex++;
         screenCount++;
@@ -126,16 +127,15 @@ export function handleObjectClick(event, object) {
     }
 
     if (object === FON) {
-        const catImg = cats[catIndex % cats.length];
-        initAnimation(CAT, catImg);
-        GAME.currentScreen = GAME.pvzScreen;
+        if (screenCount >= 3) {
+            GAME.currentScreen = GAME.endScreen;
+            updateStarsLayout();
+        } else {
+            const catImg = cats[catIndex % cats.length];
+            initAnimation(CAT, catImg);
+            GAME.currentScreen = GAME.pvzScreen;
+        }
         console.log('mew');
-    }
-
-    if (screenCount === 3) {
-        GAME.currentScreen = GAME.endScreen;
-        updateStarsLayout();
-    }
-
+    }ы
     play();
 }
