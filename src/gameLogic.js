@@ -40,17 +40,10 @@ export let number2 = initialN2;
 export let randomBox = getRandomInt(3) + 1;
 
 export let rating = 5;
+export let isCatExiting = false;
 
 let catIndex = 0;
 let screenCount = 0;
-let exitTimerId = null;
-
-function clearExitTimer() {
-    if (exitTimerId !== null) {
-        clearTimeout(exitTimerId);
-        exitTimerId = null;
-    }
-}
 
 function resetBoxSize() {
     BOX.currentW = BOX.width;
@@ -67,8 +60,10 @@ function resetCatAnimation() {
     CAT.currentH = Math.max(1, Math.floor(CAT.height / 6));
 }
 
-function advanceAfterCatExit() {
-    clearExitTimer();
+export function finishCatExit() {
+    if (!isCatExiting) return;
+    isCatExiting = false;
+
     if (screenCount >= 3) {
         GAME.currentScreen = GAME.endScreen;
         updateStarsLayout();
@@ -121,11 +116,11 @@ function play() {
 export function handleObjectClick(event, object) {
     if (!GAME.currentScreen.includes(object)) return;
     if (!isOnButton(event, object)) return;
+    if (isCatExiting) return; // Ждём окончания текущей анимации ухода
 
     cancelAnimationFrame(drawStatus);
 
     if (object === BUTTONPLAY) {
-        clearExitTimer();
         resetCatAndBoxLayout();
         resetBoxSize();
         resetCatAnimation();
@@ -171,26 +166,33 @@ export function handleObjectClick(event, object) {
     }
 
     if (object === CAT && GAME.buttons[currentButton] === 'cat') {
-        clearExitTimer();
-        const catImg = cats[catIndex % cats.length];
         resetCatAndBoxLayout();
         resetBoxSize();
         CAT.currentW = CAT.width;
         CAT.currentH = CAT.height;
-        initAnimation(CAT, catImg);
+        isCatExiting = true;
         GAME.currentScreen = GAME.pvzScreenWithBox;
         nextButtonStep();
         catIndex++;
         screenCount++;
         generateNumbers();
-        exitTimerId = setTimeout(() => {
-            advanceAfterCatExit();
-        }, 2000);
         console.log('mew, screen:', screenCount);
     }
 
     if (object === FON) {
-        advanceAfterCatExit();
+        if (screenCount >= 3) {
+            GAME.currentScreen = GAME.endScreen;
+            updateStarsLayout();
+        } else {
+            const catImg = cats[catIndex % cats.length];
+            resetCatAndBoxLayout();
+            resetBoxSize();
+            resetCatAnimation();
+            resetPhoneAnimation();
+            initAnimation(CAT, catImg);
+            GAME.currentScreen = GAME.pvzScreen;
+            updateStarsLayout();
+        }
         console.log('mew');
     }
 

@@ -6,6 +6,8 @@ import {
     number2,
     randomBox,
     rating,
+    isCatExiting,
+    finishCatExit,
 } from './gameLogic.js';
 import {
     BOX,
@@ -126,33 +128,43 @@ function drawTextPhone() {
     canvasContext.fillText(qrcod, PHONE.x, PHONE.y + PHONE.height + textOffsetY);
 }
 
-function updateCatAndBoxScale() {
-    if (GAME.currentScreen !== GAME.pvzScreenWithBox) return;
+function updateCatExitAnimation() {
+    if (!isCatExiting) return;
 
-    const shrinkStepW = Math.max(1.5, 3.2 * LAYOUT.scale);
+    // Плавная скорость уменьшения (не слишком быстро)
+    const shrinkStepW = Math.max(0.8, 1.8 * LAYOUT.scale);
 
-    // Уменьшаем кота на месте
     const ratioCat = CAT.width / Math.max(1, CAT.height);
-    const minCatW = Math.max(16, CAT.width * 0.25);
+    const minCatW = Math.max(20, CAT.width * 0.25);
+
     if (CAT.currentW > minCatW) {
         CAT.currentW = Math.max(minCatW, CAT.currentW - shrinkStepW);
         CAT.currentH = CAT.currentW / ratioCat;
     }
 
-    // Уменьшаем коробку на месте вместе с котом
     if (BOX.currentW === undefined) {
         BOX.currentW = BOX.width;
         BOX.currentH = BOX.height;
     }
     const ratioBox = BOX.width / Math.max(1, BOX.height);
-    const minBoxW = Math.max(12, BOX.width * 0.25);
+    const minBoxW = Math.max(14, BOX.width * 0.25);
+
     if (BOX.currentW > minBoxW) {
-        BOX.currentW = Math.max(minBoxW, BOX.currentW - shrinkStepW * 0.55);
+        BOX.currentW = Math.max(minBoxW, BOX.currentW - shrinkStepW * 0.6);
         BOX.currentH = BOX.currentW / ratioBox;
+    }
+
+    // Когда анимация уменьшения завершилась — переходим на следующий экран
+    if (CAT.currentW <= minCatW && BOX.currentW <= minBoxW) {
+        finishCatExit();
     }
 }
 
 function draw(object) {
+    if (object.isPhone && isCatExiting) {
+        return; // Во время ухода кота с коробкой телефон не рисуем
+    }
+
     if (object.isStar) {
         const count = Math.max(0, Math.min(STARS.stars.length, rating));
         for (let s = 0; s < count; s++) {
@@ -192,16 +204,18 @@ function draw(object) {
     } else if (object.imgIsLoad && !object.isCat && !object.isPhone) {
         canvasContext.drawImage(object.img, object.x, object.y, object.width, object.height);
     } else if (object.isCat && object.imgIsLoad) {
-        if (GAME.currentScreen !== GAME.pvzScreenWithBox) {
+        if (!isCatExiting) {
+            // Плавное появление кота
             const ratio = CAT.width / Math.max(1, CAT.height);
-            const growStep = Math.max(2, 5 * LAYOUT.scale);
+            const growStep = Math.max(1.2, 2.4 * LAYOUT.scale);
             CAT.currentW = Math.min(CAT.width, CAT.currentW + growStep);
             CAT.currentH = Math.min(CAT.height, CAT.currentW / ratio);
         }
         canvasContext.drawImage(object.img, object.x, object.y, CAT.currentW, CAT.currentH);
     } else if (object.isPhone && object.imgIsLoad) {
+        // Плавное появление телефона
         const ratio = PHONE.width / Math.max(1, PHONE.height);
-        const growStep = Math.max(1.5, 3.5 * LAYOUT.scale);
+        const growStep = Math.max(1.0, 1.8 * LAYOUT.scale);
         PHONE.currentW = Math.min(PHONE.width, PHONE.currentW + growStep);
         PHONE.currentH = Math.min(PHONE.height, PHONE.currentW / ratio);
         canvasContext.drawImage(object.img, object.x, object.y, PHONE.currentW, PHONE.currentH);
@@ -212,7 +226,7 @@ function draw(object) {
 }
 
 export function drawScreen() {
-    updateCatAndBoxScale();
+    updateCatExitAnimation();
     canvasContext.clearRect(0, 0, BACKGROUND.width, BACKGROUND.height);
     for (let i = 0; i < GAME.currentScreen.length; i++) {
         draw(GAME.currentScreen[i]);
