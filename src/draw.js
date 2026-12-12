@@ -43,13 +43,11 @@ function drawCoverImage(img, x, y, width, height) {
     let offsetY;
 
     if (imgRatio > boxRatio) {
-        // Картинка шире экрана: подгоняем по высоте, обрезаем по бокам
         drawH = height;
         drawW = height * imgRatio;
         offsetX = x - (drawW - width) / 2;
         offsetY = y;
     } else {
-        // Картинка выше экрана: подгоняем по ширине, обрезаем сверху и снизу
         drawW = width;
         drawH = width / imgRatio;
         offsetX = x;
@@ -129,7 +127,8 @@ function drawTextPhone() {
 
 function draw(object) {
     if (object.isStar) {
-        for (let s = 0; s < rating; s++) {
+        const count = Math.max(0, Math.min(STARS.stars.length, rating));
+        for (let s = 0; s < count; s++) {
             const star = STARS.stars[s];
             drawStar(
                 star.x,
