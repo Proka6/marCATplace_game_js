@@ -136,6 +136,6 @@ export function handleObjectClick(event, object) {
             GAME.currentScreen = GAME.pvzScreen;
         }
         console.log('mew');
-    }ы
+    }
     play();
 }
