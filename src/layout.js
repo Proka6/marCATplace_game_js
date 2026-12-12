@@ -101,6 +101,10 @@ export function updateLayout(canvas) {
     TEXTBOX.height = 35 * LAYOUT.scale;
 
     // Звёзды
+    updateStarsLayout();
+}
+
+export function updateStarsLayout() {
     if (GAME.currentScreen !== GAME.endScreen) {
         STARS.stars.forEach((star, index) => {
             star.x = LAYOUT.offsetX + (50 + index * 70) * LAYOUT.scale;

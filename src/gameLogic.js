@@ -17,6 +17,7 @@ import {
     drawStatus,
     setDrawStatus,
 } from './canvas.js';
+import { updateStarsLayout } from './layout.js';
 
 export function getRandomInt(max) {
     return Math.floor(Math.random() * max);
@@ -133,6 +134,7 @@ export function handleObjectClick(event, object) {
 
     if (screenCount === 3) {
         GAME.currentScreen = GAME.endScreen;
+        updateStarsLayout();
     }
 
     play();
