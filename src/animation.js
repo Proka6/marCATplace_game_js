@@ -37,43 +37,49 @@ export const cats = [
     './picture/folga.png',
 ];
 
-const preloadedCats = new Map();
+const preloadedImages = new Map();
 
-function preloadCats() {
-    for (const src of cats) {
-        const img = new Image();
-        img.src = src;
-        preloadedCats.set(src, img);
+function getOrCreateCachedImage(src) {
+    let cached = preloadedImages.get(src);
+    if (!cached) {
+        cached = new Image();
+        cached.src = src;
+        preloadedImages.set(src, cached);
     }
+    return cached;
+}
+
+function preloadAllImages() {
+    Object.values(IMAGES).forEach((src) => {
+        if (src) getOrCreateCachedImage(src);
+    });
+    cats.forEach((src) => {
+        if (src) getOrCreateCachedImage(src);
+    });
 }
 
 export function initAnimation(object, image) {
     if (!image) return;
 
-    const cached = preloadedCats.get(image);
-    if (cached && cached.complete && cached.naturalWidth > 0) {
-        object.img = cached;
-        object.imgIsLoad = true;
-        return;
-    }
-
-    const img = cached || new Image();
+    const img = getOrCreateCachedImage(image);
     object.img = img;
-    object.imgIsLoad = img.complete && img.naturalWidth > 0;
+    object.imgIsLoad = Boolean(img.complete && img.naturalWidth > 0);
 
-    img.onload = () => {
-        if (object.img === img) {
-            object.imgIsLoad = true;
-        }
-    };
-
-    if (!img.src) {
-        img.src = image;
+    if (!object.imgIsLoad) {
+        img.addEventListener(
+            'load',
+            () => {
+                if (object.img === img) {
+                    object.imgIsLoad = true;
+                }
+            },
+            { once: true }
+        );
     }
 }
 
 export function initAllAnimations() {
-    preloadCats();
+    preloadAllImages();
     initAnimation(BACKGROUND, IMAGES.background);
     initAnimation(BUTTONPLAY, IMAGES.play);
     initAnimation(BACKGROUND1, IMAGES.background1);

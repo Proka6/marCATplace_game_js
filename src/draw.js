@@ -14,7 +14,6 @@ import {
     BOX3,
     STARS,
     CAT,
-    DOOR,
     PHONE,
     TEXT,
     TEXTBOX,
@@ -127,40 +126,28 @@ function drawTextPhone() {
     canvasContext.fillText(qrcod, PHONE.x, PHONE.y + PHONE.height + textOffsetY);
 }
 
-function updateCatExitWithBox() {
+function updateCatAndBoxScale() {
     if (GAME.currentScreen !== GAME.pvzScreenWithBox) return;
 
-    const targetX = DOOR.x + DOOR.width * 0.25;
-    const moveStepX = Math.max(1.2, 2.8 * LAYOUT.scale);
-    const shrinkStepW = Math.max(1.2, 2.8 * LAYOUT.scale);
+    const shrinkStepW = Math.max(1.5, 3.2 * LAYOUT.scale);
 
-    // Плавное движение влево к двери
-    if (CAT.x > targetX) {
-        CAT.x = Math.max(targetX, CAT.x - moveStepX);
-    }
-
-    const boxTargetX = CAT.x - 15 * LAYOUT.scale;
-    if (BOX.x > boxTargetX) {
-        BOX.x = Math.max(boxTargetX, BOX.x - moveStepX);
-    }
-
-    // Плавное уменьшение кота
+    // Уменьшаем кота на месте
     const ratioCat = CAT.width / Math.max(1, CAT.height);
-    const minCatW = Math.max(12, CAT.width * 0.2);
+    const minCatW = Math.max(16, CAT.width * 0.25);
     if (CAT.currentW > minCatW) {
         CAT.currentW = Math.max(minCatW, CAT.currentW - shrinkStepW);
         CAT.currentH = CAT.currentW / ratioCat;
     }
 
-    // Плавное уменьшение коробки вместе с котом
+    // Уменьшаем коробку на месте вместе с котом
     if (BOX.currentW === undefined) {
         BOX.currentW = BOX.width;
         BOX.currentH = BOX.height;
     }
     const ratioBox = BOX.width / Math.max(1, BOX.height);
-    const minBoxW = Math.max(10, BOX.width * 0.2);
+    const minBoxW = Math.max(12, BOX.width * 0.25);
     if (BOX.currentW > minBoxW) {
-        BOX.currentW = Math.max(minBoxW, BOX.currentW - shrinkStepW * 0.6);
+        BOX.currentW = Math.max(minBoxW, BOX.currentW - shrinkStepW * 0.55);
         BOX.currentH = BOX.currentW / ratioBox;
     }
 }
@@ -225,7 +212,7 @@ function draw(object) {
 }
 
 export function drawScreen() {
-    updateCatExitWithBox();
+    updateCatAndBoxScale();
     canvasContext.clearRect(0, 0, BACKGROUND.width, BACKGROUND.height);
     for (let i = 0; i < GAME.currentScreen.length; i++) {
         draw(GAME.currentScreen[i]);

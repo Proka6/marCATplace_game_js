@@ -175,7 +175,8 @@ export function handleObjectClick(event, object) {
         const catImg = cats[catIndex % cats.length];
         resetCatAndBoxLayout();
         resetBoxSize();
-        resetCatAnimation();
+        CAT.currentW = CAT.width;
+        CAT.currentH = CAT.height;
         initAnimation(CAT, catImg);
         GAME.currentScreen = GAME.pvzScreenWithBox;
         nextButtonStep();
