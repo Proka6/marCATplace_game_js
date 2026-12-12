@@ -131,11 +131,37 @@ function updateCatExitWithBox() {
     if (GAME.currentScreen !== GAME.pvzScreenWithBox) return;
 
     const targetX = DOOR.x + DOOR.width * 0.25;
-    const speed = Math.max(1.5, 4 * LAYOUT.scale);
+    const moveStepX = Math.max(1.2, 2.8 * LAYOUT.scale);
+    const shrinkStepW = Math.max(1.2, 2.8 * LAYOUT.scale);
 
+    // Плавное движение влево к двери
     if (CAT.x > targetX) {
-        CAT.x = Math.max(targetX, CAT.x - speed);
-        BOX.x = Math.max(targetX - 20 * LAYOUT.scale, BOX.x - speed);
+        CAT.x = Math.max(targetX, CAT.x - moveStepX);
+    }
+
+    const boxTargetX = CAT.x - 15 * LAYOUT.scale;
+    if (BOX.x > boxTargetX) {
+        BOX.x = Math.max(boxTargetX, BOX.x - moveStepX);
+    }
+
+    // Плавное уменьшение кота
+    const ratioCat = CAT.width / Math.max(1, CAT.height);
+    const minCatW = Math.max(12, CAT.width * 0.2);
+    if (CAT.currentW > minCatW) {
+        CAT.currentW = Math.max(minCatW, CAT.currentW - shrinkStepW);
+        CAT.currentH = CAT.currentW / ratioCat;
+    }
+
+    // Плавное уменьшение коробки вместе с котом
+    if (BOX.currentW === undefined) {
+        BOX.currentW = BOX.width;
+        BOX.currentH = BOX.height;
+    }
+    const ratioBox = BOX.width / Math.max(1, BOX.height);
+    const minBoxW = Math.max(10, BOX.width * 0.2);
+    if (BOX.currentW > minBoxW) {
+        BOX.currentW = Math.max(minBoxW, BOX.currentW - shrinkStepW * 0.6);
+        BOX.currentH = BOX.currentW / ratioBox;
     }
 }
 
@@ -172,13 +198,19 @@ function draw(object) {
         }
     } else if (object.imgIsLoad && isBackgroundObject(object)) {
         drawCoverImage(object.img, object.x, object.y, object.width, object.height);
+    } else if (object.isBox && object.imgIsLoad) {
+        const w = object.currentW ?? object.width;
+        const h = object.currentH ?? object.height;
+        canvasContext.drawImage(object.img, object.x, object.y, w, h);
     } else if (object.imgIsLoad && !object.isCat && !object.isPhone) {
         canvasContext.drawImage(object.img, object.x, object.y, object.width, object.height);
     } else if (object.isCat && object.imgIsLoad) {
-        const ratio = CAT.width / Math.max(1, CAT.height);
-        const growStep = Math.max(2, 5 * LAYOUT.scale);
-        CAT.currentW = Math.min(CAT.width, CAT.currentW + growStep);
-        CAT.currentH = Math.min(CAT.height, CAT.currentW / ratio);
+        if (GAME.currentScreen !== GAME.pvzScreenWithBox) {
+            const ratio = CAT.width / Math.max(1, CAT.height);
+            const growStep = Math.max(2, 5 * LAYOUT.scale);
+            CAT.currentW = Math.min(CAT.width, CAT.currentW + growStep);
+            CAT.currentH = Math.min(CAT.height, CAT.currentW / ratio);
+        }
         canvasContext.drawImage(object.img, object.x, object.y, CAT.currentW, CAT.currentH);
     } else if (object.isPhone && object.imgIsLoad) {
         const ratio = PHONE.width / Math.max(1, PHONE.height);
@@ -186,7 +218,7 @@ function draw(object) {
         PHONE.currentW = Math.min(PHONE.width, PHONE.currentW + growStep);
         PHONE.currentH = Math.min(PHONE.height, PHONE.currentW / ratio);
         canvasContext.drawImage(object.img, object.x, object.y, PHONE.currentW, PHONE.currentH);
-    } else {
+    } else if (!object.isCat) {
         canvasContext.fillStyle = object.color;
         canvasContext.fillRect(object.x, object.y, object.width, object.height);
     }

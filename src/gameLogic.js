@@ -3,6 +3,7 @@ import {
     BUTTONPLAY,
     PHONE,
     DOOR,
+    BOX,
     BOX1,
     BOX2,
     BOX3,
@@ -42,6 +43,19 @@ export let rating = 5;
 
 let catIndex = 0;
 let screenCount = 0;
+let exitTimerId = null;
+
+function clearExitTimer() {
+    if (exitTimerId !== null) {
+        clearTimeout(exitTimerId);
+        exitTimerId = null;
+    }
+}
+
+function resetBoxSize() {
+    BOX.currentW = BOX.width;
+    BOX.currentH = BOX.height;
+}
 
 function resetPhoneAnimation() {
     PHONE.currentW = Math.max(1, Math.floor(PHONE.width / 8));
@@ -51,6 +65,23 @@ function resetPhoneAnimation() {
 function resetCatAnimation() {
     CAT.currentW = Math.max(1, Math.floor(CAT.width / 6));
     CAT.currentH = Math.max(1, Math.floor(CAT.height / 6));
+}
+
+function advanceAfterCatExit() {
+    clearExitTimer();
+    if (screenCount >= 3) {
+        GAME.currentScreen = GAME.endScreen;
+        updateStarsLayout();
+    } else {
+        const catImg = cats[catIndex % cats.length];
+        resetCatAndBoxLayout();
+        resetBoxSize();
+        resetCatAnimation();
+        resetPhoneAnimation();
+        initAnimation(CAT, catImg);
+        GAME.currentScreen = GAME.pvzScreen;
+        updateStarsLayout();
+    }
 }
 
 function checkBoxChoice(chosenBox) {
@@ -94,7 +125,9 @@ export function handleObjectClick(event, object) {
     cancelAnimationFrame(drawStatus);
 
     if (object === BUTTONPLAY) {
+        clearExitTimer();
         resetCatAndBoxLayout();
+        resetBoxSize();
         resetCatAnimation();
         resetPhoneAnimation();
         GAME.currentScreen = GAME.pvzScreen;
@@ -138,8 +171,10 @@ export function handleObjectClick(event, object) {
     }
 
     if (object === CAT && GAME.buttons[currentButton] === 'cat') {
+        clearExitTimer();
         const catImg = cats[catIndex % cats.length];
         resetCatAndBoxLayout();
+        resetBoxSize();
         resetCatAnimation();
         initAnimation(CAT, catImg);
         GAME.currentScreen = GAME.pvzScreenWithBox;
@@ -147,22 +182,14 @@ export function handleObjectClick(event, object) {
         catIndex++;
         screenCount++;
         generateNumbers();
+        exitTimerId = setTimeout(() => {
+            advanceAfterCatExit();
+        }, 2000);
         console.log('mew, screen:', screenCount);
     }
 
     if (object === FON) {
-        if (screenCount >= 3) {
-            GAME.currentScreen = GAME.endScreen;
-            updateStarsLayout();
-        } else {
-            const catImg = cats[catIndex % cats.length];
-            resetCatAndBoxLayout();
-            resetCatAnimation();
-            resetPhoneAnimation();
-            initAnimation(CAT, catImg);
-            GAME.currentScreen = GAME.pvzScreen;
-            updateStarsLayout();
-        }
+        advanceAfterCatExit();
         console.log('mew');
     }
 
