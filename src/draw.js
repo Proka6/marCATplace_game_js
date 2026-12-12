@@ -5,7 +5,6 @@ import {
     number1,
     number2,
     randomBox,
-    boxes,
     rating,
 } from './gameLogic.js';
 import {

@@ -33,10 +33,6 @@ export let rating = 5;
 let catIndex = 0;
 let screenCount = 0;
 
-export function calculateStars() {
-    rating = Math.max(0, Math.min(5, rating));
-}
-
 function checkBoxChoice(chosenBox) {
     if (chosenBox !== randomBox) {
         rating = Math.max(0, rating - 1); // отнимаем 1 звезду, но не ниже 0

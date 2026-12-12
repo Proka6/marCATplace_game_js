@@ -101,10 +101,24 @@ export function updateLayout(canvas) {
     TEXTBOX.height = 35 * LAYOUT.scale;
 
     // Звёзды
-    STARS.stars.forEach((star, index) => {
-        star.x = LAYOUT.offsetX + (50 + index * 70) * LAYOUT.scale;
-        star.y = LAYOUT.offsetY + 50 * LAYOUT.scale;
-        star.outerRadius = 35 * LAYOUT.scale;
-        star.innerRadius = 15 * LAYOUT.scale;
-    });
+    if (GAME.currentScreen !== GAME.endScreen) {
+        STARS.stars.forEach((star, index) => {
+            star.x = LAYOUT.offsetX + (50 + index * 70) * LAYOUT.scale;
+            star.y = LAYOUT.offsetY + 50 * LAYOUT.scale;
+            star.outerRadius = 35 * LAYOUT.scale;
+            star.innerRadius = 15 * LAYOUT.scale;
+        });
+    } else {
+        const count = Math.max(0, Math.min(STARS.stars.length, rating));
+        const stepX = 110 * LAYOUT.scale;
+        const totalWidth = count > 1 ? (count - 1) * stepX : 0;
+        const startX = LAYOUT.width / 2 - totalWidth / 2;
+
+        STARS.stars.forEach((star, index) => {
+            star.x = startX + index * stepX;
+            star.y = LAYOUT.height / 2;
+            star.outerRadius = 55 * LAYOUT.scale;
+            star.innerRadius = 24 * LAYOUT.scale;
+        });
+    }
 }
