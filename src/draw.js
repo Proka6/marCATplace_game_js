@@ -6,6 +6,7 @@ import {
     number2,
     randomBox,
     boxes,
+    rating,
 } from './gameLogic.js';
 import {
     BOX1,
@@ -129,8 +130,7 @@ function drawTextPhone() {
 
 function draw(object) {
     if (object.isStar) {
-        const count = randomBox === boxes ? STARS.stars.length : STARS.stars.length - 1;
-        for (let s = 0; s < count; s++) {
+        for (let s = 0; s < rating; s++) {
             const star = STARS.stars[s];
             drawStar(
                 star.x,

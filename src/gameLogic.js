@@ -28,15 +28,29 @@ export let number2 = getRandomInt(100);
 export let randomBox = getRandomInt(3) + 1;
 export let boxes = 0;
 
+export let rating = 5;
+
 let catIndex = 0;
 let screenCount = 0;
+
+export function calculateStars() {
+    rating = Math.max(0, Math.min(5, rating));
+}
+
+function checkBoxChoice(chosenBox) {
+    if (chosenBox !== randomBox) {
+        rating = Math.max(0, rating - 1); // отнимаем 1 звезду, но не ниже 0
+    }
+    else {
+        rating = Math.min(5, rating + 1);
+    }
+}
 
 export function generateNumbers() {
     qrcod = getRandomInt(100);
     number1 = getRandomInt(100);
     number2 = getRandomInt(100);
     randomBox = getRandomInt(3) + 1; // 1, 2 или 3
-    boxes = randomBox;
     console.log(qrcod, number1, number2, 'box:', randomBox);
 }
 
@@ -80,24 +94,19 @@ export function handleObjectClick(event, object) {
     }
 
     if (object === BOX1 && GAME.buttons[currentButton] === 'box') {
-        GAME.currentScreen = GAME.warehouseNoBox1;
-        nextButtonStep();
-        boxes = 1;
-        console.log('mew1');
+    GAME.currentScreen = GAME.warehouseNoBox1;
+    nextButtonStep();
+    checkBoxChoice(1);
     }
-
     if (object === BOX2 && GAME.buttons[currentButton] === 'box') {
         GAME.currentScreen = GAME.warehouseNoBox2;
         nextButtonStep();
-        boxes = 2;
-        console.log('mew2');
+        checkBoxChoice(2);
     }
-
     if (object === BOX3 && GAME.buttons[currentButton] === 'box') {
         GAME.currentScreen = GAME.warehouseNoBox3;
         nextButtonStep();
-        boxes = 3;
-        console.log('mew3');
+        checkBoxChoice(3);
     }
 
     if (object === BACKBUTTON && GAME.buttons[currentButton] === 'back') {
