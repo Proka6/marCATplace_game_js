@@ -17,21 +17,41 @@ import {
     drawStatus,
     setDrawStatus,
 } from './canvas.js';
-import { updateStarsLayout } from './layout.js';
+import { resetCatAndBoxLayout, updateStarsLayout } from './layout.js';
 
 export function getRandomInt(max) {
     return Math.floor(Math.random() * max);
 }
 
-export let qrcod = getRandomInt(100);
-export let number1 = getRandomInt(100);
-export let number2 = getRandomInt(100);
+function pickDistinctNumbers(count, max) {
+    const used = new Set();
+    while (used.size < count) {
+        used.add(getRandomInt(max));
+    }
+    return [...used];
+}
+
+let [initialQr, initialN1, initialN2] = pickDistinctNumbers(3, 100);
+
+export let qrcod = initialQr;
+export let number1 = initialN1;
+export let number2 = initialN2;
 export let randomBox = getRandomInt(3) + 1;
 
 export let rating = 5;
 
 let catIndex = 0;
 let screenCount = 0;
+
+function resetPhoneAnimation() {
+    PHONE.currentW = Math.max(1, Math.floor(PHONE.width / 8));
+    PHONE.currentH = Math.max(1, Math.floor(PHONE.height / 8));
+}
+
+function resetCatAnimation() {
+    CAT.currentW = Math.max(1, Math.floor(CAT.width / 6));
+    CAT.currentH = Math.max(1, Math.floor(CAT.height / 6));
+}
 
 function checkBoxChoice(chosenBox) {
     if (chosenBox !== randomBox) {
@@ -42,9 +62,10 @@ function checkBoxChoice(chosenBox) {
 }
 
 export function generateNumbers() {
-    qrcod = getRandomInt(100);
-    number1 = getRandomInt(100);
-    number2 = getRandomInt(100);
+    const [nextQr, nextN1, nextN2] = pickDistinctNumbers(3, 100);
+    qrcod = nextQr;
+    number1 = nextN1;
+    number2 = nextN2;
     randomBox = getRandomInt(3) + 1;
     console.log(qrcod, number1, number2, 'box:', randomBox);
 }
@@ -73,6 +94,9 @@ export function handleObjectClick(event, object) {
     cancelAnimationFrame(drawStatus);
 
     if (object === BUTTONPLAY) {
+        resetCatAndBoxLayout();
+        resetCatAnimation();
+        resetPhoneAnimation();
         GAME.currentScreen = GAME.pvzScreen;
         updateStarsLayout();
     }
@@ -115,8 +139,8 @@ export function handleObjectClick(event, object) {
 
     if (object === CAT && GAME.buttons[currentButton] === 'cat') {
         const catImg = cats[catIndex % cats.length];
-        CAT.currentW = Math.floor(CAT.width / 10);
-        CAT.currentH = Math.floor(CAT.height / 10);
+        resetCatAndBoxLayout();
+        resetCatAnimation();
         initAnimation(CAT, catImg);
         GAME.currentScreen = GAME.pvzScreenWithBox;
         nextButtonStep();
@@ -132,6 +156,9 @@ export function handleObjectClick(event, object) {
             updateStarsLayout();
         } else {
             const catImg = cats[catIndex % cats.length];
+            resetCatAndBoxLayout();
+            resetCatAnimation();
+            resetPhoneAnimation();
             initAnimation(CAT, catImg);
             GAME.currentScreen = GAME.pvzScreen;
             updateStarsLayout();

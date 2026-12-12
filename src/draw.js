@@ -8,11 +8,13 @@ import {
     rating,
 } from './gameLogic.js';
 import {
+    BOX,
     BOX1,
     BOX2,
     BOX3,
     STARS,
     CAT,
+    DOOR,
     PHONE,
     TEXT,
     TEXTBOX,
@@ -125,6 +127,18 @@ function drawTextPhone() {
     canvasContext.fillText(qrcod, PHONE.x, PHONE.y + PHONE.height + textOffsetY);
 }
 
+function updateCatExitWithBox() {
+    if (GAME.currentScreen !== GAME.pvzScreenWithBox) return;
+
+    const targetX = DOOR.x + DOOR.width * 0.25;
+    const speed = Math.max(1.5, 4 * LAYOUT.scale);
+
+    if (CAT.x > targetX) {
+        CAT.x = Math.max(targetX, CAT.x - speed);
+        BOX.x = Math.max(targetX - 20 * LAYOUT.scale, BOX.x - speed);
+    }
+}
+
 function draw(object) {
     if (object.isStar) {
         const count = Math.max(0, Math.min(STARS.stars.length, rating));
@@ -161,15 +175,17 @@ function draw(object) {
     } else if (object.imgIsLoad && !object.isCat && !object.isPhone) {
         canvasContext.drawImage(object.img, object.x, object.y, object.width, object.height);
     } else if (object.isCat && object.imgIsLoad) {
+        const ratio = CAT.width / Math.max(1, CAT.height);
+        const growStep = Math.max(2, 5 * LAYOUT.scale);
+        CAT.currentW = Math.min(CAT.width, CAT.currentW + growStep);
+        CAT.currentH = Math.min(CAT.height, CAT.currentW / ratio);
         canvasContext.drawImage(object.img, object.x, object.y, CAT.currentW, CAT.currentH);
-        const step = Math.max(1, 2 * LAYOUT.scale);
-        CAT.currentW = Math.min(CAT.width, CAT.currentW + step);
-        CAT.currentH = Math.min(CAT.height, CAT.currentH + step);
     } else if (object.isPhone && object.imgIsLoad) {
+        const ratio = PHONE.width / Math.max(1, PHONE.height);
+        const growStep = Math.max(1.5, 3.5 * LAYOUT.scale);
+        PHONE.currentW = Math.min(PHONE.width, PHONE.currentW + growStep);
+        PHONE.currentH = Math.min(PHONE.height, PHONE.currentW / ratio);
         canvasContext.drawImage(object.img, object.x, object.y, PHONE.currentW, PHONE.currentH);
-        const step = Math.max(1, 2 * LAYOUT.scale);
-        PHONE.currentW = Math.min(PHONE.width, PHONE.currentW + step);
-        PHONE.currentH = Math.min(PHONE.height, PHONE.currentH + step);
     } else {
         canvasContext.fillStyle = object.color;
         canvasContext.fillRect(object.x, object.y, object.width, object.height);
@@ -177,6 +193,7 @@ function draw(object) {
 }
 
 export function drawScreen() {
+    updateCatExitWithBox();
     canvasContext.clearRect(0, 0, BACKGROUND.width, BACKGROUND.height);
     for (let i = 0; i < GAME.currentScreen.length; i++) {
         draw(GAME.currentScreen[i]);

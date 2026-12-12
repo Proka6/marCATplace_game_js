@@ -37,16 +37,43 @@ export const cats = [
     './picture/folga.png',
 ];
 
+const preloadedCats = new Map();
+
+function preloadCats() {
+    for (const src of cats) {
+        const img = new Image();
+        img.src = src;
+        preloadedCats.set(src, img);
+    }
+}
+
 export function initAnimation(object, image) {
     if (!image) return;
-    object.imgIsLoad = false;
-    object.img.src = image;
-    object.img.onload = () => {
+
+    const cached = preloadedCats.get(image);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+        object.img = cached;
         object.imgIsLoad = true;
+        return;
+    }
+
+    const img = cached || new Image();
+    object.img = img;
+    object.imgIsLoad = img.complete && img.naturalWidth > 0;
+
+    img.onload = () => {
+        if (object.img === img) {
+            object.imgIsLoad = true;
+        }
     };
+
+    if (!img.src) {
+        img.src = image;
+    }
 }
 
 export function initAllAnimations() {
+    preloadCats();
     initAnimation(BACKGROUND, IMAGES.background);
     initAnimation(BUTTONPLAY, IMAGES.play);
     initAnimation(BACKGROUND1, IMAGES.background1);

@@ -24,6 +24,20 @@ import { rating } from './gameLogic.js';
 export const BASE_WIDTH = 1520;
 export const BASE_HEIGHT = 820;
 
+const BASE_CAT = {
+    x: BASE_WIDTH / 2 - 50,
+    y: BASE_HEIGHT / 1.4 - 270,
+    w: 200,
+    h: 220,
+};
+
+const BASE_BOX = {
+    x: BASE_WIDTH / 2 - 100,
+    y: BASE_HEIGHT / 1.5 - 72,
+    w: 100,
+    h: 72,
+};
+
 export const LAYOUT = {
     width: window.innerWidth,
     height: window.innerHeight,
@@ -37,6 +51,11 @@ function applyScale(obj, baseX, baseY, baseW, baseH) {
     obj.y = LAYOUT.offsetY + baseY * LAYOUT.scale;
     obj.width = baseW * LAYOUT.scale;
     obj.height = baseH * LAYOUT.scale;
+}
+
+export function resetCatAndBoxLayout() {
+    applyScale(CAT, BASE_CAT.x, BASE_CAT.y, BASE_CAT.w, BASE_CAT.h);
+    applyScale(BOX, BASE_BOX.x, BASE_BOX.y, BASE_BOX.w, BASE_BOX.h);
 }
 
 export function updateStarsLayout() {
@@ -90,12 +109,12 @@ export function updateLayout(canvas) {
     applyScale(BUTTONPLAY, BASE_WIDTH / 2 - 100, BASE_HEIGHT / 2 - 50, 200, 100);
     applyScale(BACKBUTTON, BASE_WIDTH - 100, BASE_HEIGHT - 100, 100, 100);
 
-    applyScale(BOX, BASE_WIDTH / 2 - 100, BASE_HEIGHT / 1.5 - 72, 100, 72);
+    applyScale(BOX, BASE_BOX.x, BASE_BOX.y, BASE_BOX.w, BASE_BOX.h);
     applyScale(BOX1, BASE_WIDTH / 2 - 150, BASE_HEIGHT / 1.8 - 50, 100, 72);
     applyScale(BOX2, BASE_WIDTH / 2, BASE_HEIGHT / 2 + 50, 100, 72);
     applyScale(BOX3, BASE_WIDTH / 2, BASE_HEIGHT / 2.8 - 45, 100, 72);
 
-    applyScale(CAT, BASE_WIDTH / 2 - 50, BASE_HEIGHT / 1.4 - 270, 200, 220);
+    applyScale(CAT, BASE_CAT.x, BASE_CAT.y, BASE_CAT.w, BASE_CAT.h);
     if (!CAT.currentW || CAT.currentW > CAT.width) {
         CAT.currentW = CAT.width;
         CAT.currentH = CAT.height;
